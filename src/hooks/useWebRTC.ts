@@ -7,7 +7,16 @@ const ICE_SERVERS: RTCConfiguration = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
+    {
+      urls: 'turn:openrelay.metered.ca:80',
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
+    },
+    {
+      urls: 'turn:openrelay.metered.ca:443',
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
+    },
   ],
 };
 
@@ -43,7 +52,7 @@ export function useWebRTC(
   const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>());
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
-  // 1. 로컬 카메라/마이크 초기화 (실패해도 P2P 수신은 정상 동작)
+  // 1. 로컬 카메라/마이크 초기화
   useEffect(() => {
     let active = true;
 
@@ -69,6 +78,17 @@ export function useWebRTC(
         localStreamRef.current = stream;
         setLocalStream(stream);
         setMediaError(null);
+
+        // 뒤늦게 카메라가 준비된 경우 현재 연결된 피어들의 비디오 트랙에 즉시 주입
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          peersRef.current.forEach((pc) => {
+            const videoTransceiver = pc
+              .getTransceivers()
+              .find((t) => t.receiver.track?.kind === 'video');
+            videoTransceiver?.sender.replaceTrack(videoTrack);
+          });
+        }
       } catch {
         try {
           const audioOnly = await navigator.mediaDevices.getUserMedia({
@@ -149,26 +169,22 @@ export function useWebRTC(
       pc.ontrack = (event) => {
         let remoteStream = remoteStreamsRef.current.get(targetUserId);
         if (!remoteStream) {
-          remoteStream = event.streams[0] || new MediaStream();
+          remoteStream = new MediaStream();
           remoteStreamsRef.current.set(targetUserId, remoteStream);
         }
         if (!remoteStream.getTracks().some((t) => t.id === event.track.id)) {
           remoteStream.addTrack(event.track);
         }
 
-        // React 리렌더 트리거를 위해 새 MediaStream 인스턴스로 상태 갱신
-        const updatedStream = new MediaStream(remoteStream.getTracks());
-        remoteStreamsRef.current.set(targetUserId, updatedStream);
-
+        // 같은 MediaStream 인스턴스를 유지하면서 배열 참조만 갱신해 영상 끊김 방지
         setRemotePeers((prev) => {
           const filtered = prev.filter((p) => p.userId !== targetUserId);
-          return [...filtered, { userId: targetUserId, stream: updatedStream }];
+          return [...filtered, { userId: targetUserId, stream: remoteStream! }];
         });
       };
 
       pc.onconnectionstatechange = () => {
         if (
-          pc.connectionState === 'disconnected' ||
           pc.connectionState === 'failed' ||
           pc.connectionState === 'closed'
         ) {
@@ -210,6 +226,16 @@ export function useWebRTC(
         if (from === myUserId) return;
 
         if (type === 'join') {
+          // 이미 정상 연결 중인 피어면 기존 연결을 깨지 않음
+          const existing = peersRef.current.get(from);
+          if (
+            existing &&
+            (existing.connectionState === 'connected' ||
+              existing.connectionState === 'connecting')
+          ) {
+            return;
+          }
+
           const pc = createPeerConnection(from);
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
@@ -231,7 +257,7 @@ export function useWebRTC(
           });
         } else if (type === 'answer') {
           const pc = peersRef.current.get(from);
-          if (pc && pc.signalingState !== 'stable') {
+          if (pc && pc.signalingState === 'have-local-offer') {
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
             await flushPendingIce(from, pc);
           }
@@ -263,21 +289,11 @@ export function useWebRTC(
         }
       });
 
-    // 늦게 카메라/마이크가 초기화된 경우를 대비해 1.5초 후 한 번 더 join 브로드캐스트
-    const retryJoin = setTimeout(() => {
-      channel.send({
-        type: 'broadcast',
-        event: 'webrtc-signal',
-        payload: { from: myUserId, type: 'join' },
-      });
-    }, 1500);
-
     const peersMap = peersRef.current;
     const streamsMap = remoteStreamsRef.current;
     const iceMap = pendingIceRef.current;
 
     return () => {
-      clearTimeout(retryJoin);
       channel.send({
         type: 'broadcast',
         event: 'webrtc-signal',

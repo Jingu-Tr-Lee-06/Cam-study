@@ -71,14 +71,22 @@ function VideoTile({
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
+    const videoEl = videoRef.current;
+    if (!videoEl || !stream) return;
+
+    if (videoEl.srcObject !== stream) {
+      videoEl.srcObject = stream;
     }
+    videoEl.play().catch(() => {});
   }, [stream]);
 
   const meta = STATUS_META[status] || STATUS_META.offline;
-  const hasVideoTrack = Boolean(stream && stream.getVideoTracks().length > 0);
-  const showVideo = isSelf ? Boolean(stream) && Boolean(isCamEnabled) : hasVideoTrack;
+  const videoTracks = stream ? stream.getVideoTracks() : [];
+  const hasActiveVideo =
+    videoTracks.length > 0 && videoTracks.some((t) => t.readyState === 'live');
+  const showVideo = isSelf
+    ? Boolean(stream) && Boolean(isCamEnabled)
+    : hasActiveVideo;
 
   return (
     <div className="relative bg-[#0C0C0E] border border-[#222226] overflow-hidden flex items-center justify-center min-h-[160px]">
