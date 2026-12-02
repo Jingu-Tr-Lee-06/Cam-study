@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #09090b;
+  color: #e4e4e7;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 소자 보호(번인 방지) 전환 애니메이션 */
+.burn-in-container {
+  transition: filter 0.6s ease;
+}
+
+.burn-in-container button,
+.burn-in-container input,
+.burn-in-container select,
+.burn-in-container div {
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease,
+    border-color 0.5s ease;
+}
+
+/* 10초 무조작 시 흰색 버튼 및 고휘도 소자를 저휘도 다크 톤으로 다운 */
+.burn-in-dim .bg-white {
+  background-color: #18181b !important;
+  color: #71717a !important;
+  border: 1px solid #27272a !important;
+}
+
+.burn-in-dim .border-white {
+  border-color: #3f3f46 !important;
+}
+
+.burn-in-dim .text-white {
+  color: #71717a !important;
+}
+
+.burn-in-dim .text-\[\#E4E4E7\] {
+  color: #52525b !important;
+}
+
+.burn-in-dim .bg-red-500 {
+  background-color: #3f1d1d !important;
+  color: #a1a1aa !important;
+}
+
+/* 탭 바 가로 스크롤바 숨김 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 다크 미니멀 스크롤바 */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
