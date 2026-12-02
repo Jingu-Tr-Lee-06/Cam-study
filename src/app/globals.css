@@ -78,3 +78,8 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
 }
+
+/* 모바일/태블릿 하단 네비게이션 바(Safe Area) 보호 */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

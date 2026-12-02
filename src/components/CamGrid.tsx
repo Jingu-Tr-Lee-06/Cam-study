@@ -207,7 +207,7 @@ export function CamGrid({
       : 'grid-cols-2 lg:grid-cols-3';
 
   return (
-    <section className="flex-1 h-full bg-[#09090B] flex flex-col overflow-hidden relative">
+    <section className="flex-1 h-full min-h-0 bg-[#09090B] flex flex-col overflow-hidden relative">
       {/* 1시간 무움직임 경고 배너 */}
       {isAlertTriggered && (
         <div className="bg-red-950/90 border-b border-red-800 px-4 py-2.5 flex items-center justify-between gap-3 z-20 shrink-0">
@@ -245,7 +245,7 @@ export function CamGrid({
       </div>
 
       {/* 중앙 캠 그리드 (무스크롤 뷰포트 맞춤) */}
-      <div className={`flex-1 p-2 grid ${gridColsClass} gap-2 overflow-y-auto`}>
+      <div className={`flex-1 min-h-0 p-2 grid ${gridColsClass} gap-2 overflow-y-auto`}>
         {tiles.map((tile) => {
           const isSelf = tile.userId === myProfile?.id;
           const peerStream = isSelf
@@ -267,12 +267,12 @@ export function CamGrid({
         })}
       </div>
 
-      {/* 하단 미디어 컨트롤 바 */}
-      <div className="h-12 border-t border-[#222226] bg-[#0C0C0E] px-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
+      {/* 하단 미디어 컨트롤 바 (태블릿/모바일 하단 네비게이션 바 회피) */}
+      <div className="min-h-12 pb-safe border-t border-[#222226] bg-[#0C0C0E] px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={onToggleCam}
-            className={`px-3 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors ${
+            className={`px-2.5 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors shrink-0 ${
               isCamOn
                 ? 'border-[#27272A] bg-[#09090B] text-white hover:border-[#52525B]'
                 : 'border-red-900/70 bg-red-950/30 text-red-400'
@@ -288,7 +288,7 @@ export function CamGrid({
 
           <button
             onClick={onToggleMic}
-            className={`px-3 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors ${
+            className={`px-2.5 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors shrink-0 ${
               isMicOn
                 ? 'border-white bg-white text-[#09090B] font-medium'
                 : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA] hover:text-white'
@@ -304,7 +304,7 @@ export function CamGrid({
 
           <button
             onClick={onToggleScreenShare}
-            className={`px-3 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors ${
+            className={`px-2.5 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors shrink-0 ${
               isScreenSharing
                 ? 'border-sky-400 bg-sky-950/40 text-sky-300'
                 : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA] hover:text-white'
@@ -319,7 +319,7 @@ export function CamGrid({
         {myProfile && (
           <button
             onClick={onTogglePublicCam}
-            className={`px-2.5 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors ${
+            className={`px-2.5 py-1.5 text-[11px] border flex items-center gap-1.5 transition-colors shrink-0 ${
               myProfile.is_public_cam
                 ? 'border-[#27272A] bg-[#09090B] text-[#E4E4E7] hover:border-white'
                 : 'border-[#27272A] bg-[#09090B] text-[#71717A]'

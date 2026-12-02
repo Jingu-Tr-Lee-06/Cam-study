@@ -153,7 +153,7 @@ export function StudySidebar({
   };
 
   return (
-    <aside className="w-full md:w-[340px] h-full bg-[#09090B] border-l border-[#222226] flex flex-col shrink-0 overflow-hidden">
+    <aside className="fixed inset-x-0 top-12 bottom-0 z-30 md:static md:inset-auto md:z-auto w-full md:w-[340px] md:h-full bg-[#09090B] border-l border-[#222226] flex flex-col shrink-0 overflow-hidden">
       {/* 1. 상단 고정: 과목별 스톱워치 & 카운트다운 타이머 */}
       <div className="p-3.5 border-b border-[#222226] bg-[#0C0C0E] shrink-0">
         <div className="flex items-center justify-between text-[11px] text-[#71717A] mb-2">
@@ -309,11 +309,11 @@ export function StudySidebar({
       </div>
 
       {/* 3. 하단 탭 콘텐츠 영역 */}
-      <div className="flex-1 overflow-y-auto p-3 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col">
         {/* TAB 1: 일일 공부 플래너 & 캘린더 */}
         {activeTab === 'planner' && (
-          <div className="flex-1 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between border border-[#27272A] bg-[#0C0C0E] px-2.5 py-1.5">
+          <div className="flex-1 flex flex-col gap-2.5 min-h-0">
+            <div className="flex items-center justify-between border border-[#27272A] bg-[#0C0C0E] px-2.5 py-1.5 shrink-0">
               <div className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA]">
                 <Calendar className="w-3.5 h-3.5" />
                 <span>날짜 선택</span>
@@ -326,7 +326,7 @@ export function StudySidebar({
               />
             </div>
 
-            <form onSubmit={handleCreateTask} className="flex gap-1.5">
+            <form onSubmit={handleCreateTask} className="flex gap-1.5 shrink-0">
               <input
                 type="text"
                 value={newTaskTitle}
@@ -467,7 +467,7 @@ export function StudySidebar({
 
         {/* TAB 3: 스터디그룹 실시간 채팅 */}
         {activeTab === 'chat' && (
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 flex flex-col overflow-hidden min-h-0">
             {!activeRoom ? (
               <div className="text-center text-[11px] text-[#52525B] py-8">
                 스터디그룹에 참여하면 채팅을 이용할 수 있습니다.
@@ -526,8 +526,8 @@ export function StudySidebar({
         )}
       </div>
 
-      {/* 4. 최하단 브랜드 푸터 */}
-      <div className="h-7 border-t border-[#222226] px-3 flex items-center justify-between text-[10px] font-mono text-[#52525B] shrink-0">
+      {/* 4. 최하단 브랜드 푸터 (모바일/태블릿 Safe Area 확보) */}
+      <div className="min-h-7 pb-safe border-t border-[#222226] px-3 py-1 flex items-center justify-between text-[10px] font-mono text-[#52525B] shrink-0">
         <span>JH&apos;s SW Lab</span>
         <span>devlee92736@gmail.com</span>
       </div>

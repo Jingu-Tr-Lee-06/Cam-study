@@ -182,7 +182,7 @@ export default function StudyRoomPage() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[#09090B] flex items-center justify-center text-[12px] font-mono text-[#71717A]">
+      <div className="h-dvh w-screen bg-[#09090B] flex items-center justify-center text-[12px] font-mono text-[#71717A]">
         LOADING CAM.STUDY...
       </div>
     );
@@ -193,7 +193,7 @@ export default function StudyRoomPage() {
       style={{
         filter: isDimmed ? `brightness(${burnInSettings.brightness})` : 'none',
       }}
-      className={`burn-in-container h-screen w-screen bg-[#09090B] text-[#E4E4E7] flex flex-col overflow-hidden ${
+      className={`burn-in-container h-dvh w-screen bg-[#09090B] text-[#E4E4E7] flex flex-col overflow-hidden ${
         isDimmed ? 'burn-in-dim' : ''
       }`}
     >
@@ -224,7 +224,7 @@ export default function StudyRoomPage() {
       />
 
       {/* 메인 콘텐츠 영역 */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden min-h-0">
         <CamGrid
           viewMode={viewMode}
           myProfile={myProfile}
